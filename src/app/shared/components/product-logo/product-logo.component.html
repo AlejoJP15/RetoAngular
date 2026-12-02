@@ -1,0 +1,5 @@
+@if (src && !hasError) {
+  <img class="logo" [src]="src" [alt]="'Logo de ' + name" (error)="onImageError()" />
+} @else {
+  <span class="logo logo--initials" data-testid="initials">{{ initials }}</span>
+}

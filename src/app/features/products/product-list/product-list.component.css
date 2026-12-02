@@ -1,0 +1,33 @@
+.products { max-width: 1100px; margin: 32px auto; padding: 0 16px; }
+.products__toolbar { margin-bottom: 16px; }
+
+.search-input {
+  width: 220px; max-width: 100%; padding: 8px 12px;
+  border: 1px solid #c9ccd4; border-radius: 6px; font-size: 13px;
+}
+.search-input:focus { outline: 2px solid #ffdd00; border-color: transparent; }
+
+.card { background: #fff; border-radius: 6px; padding: 16px 24px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+
+.alert {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px 16px; margin-bottom: 16px; border-radius: 6px;
+  background: #fdecea; color: #b42318; border: 1px solid #f5c2c0; font-size: 14px;
+}
+.alert__retry { background: none; border: none; color: #b42318; font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+.table-wrapper { overflow-x: auto; }
+.table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 12px; color: #1c2c5b; }
+.table th { background: #f6f7fa; font-weight: 600; text-align: left; padding: 12px; white-space: nowrap; }
+.table td { padding: 10px 12px; border-bottom: 1px solid #eceef3; }
+.table th:first-child, .table td:first-child { text-align: center; }
+.table__message { text-align: center !important; padding: 24px !important; color: #6b7280; }
+
+.info-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 14px; height: 14px; margin-left: 4px; border-radius: 50%;
+  background: #9aa1b1; color: #fff; font-size: 9px; font-weight: 700; cursor: help;
+}
+
+.card__footer { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-size: 12px; color: #1c2c5b; }
+.page-size { padding: 4px 8px; border: 1px solid #c9ccd4; border-radius: 4px; background: #fff; }

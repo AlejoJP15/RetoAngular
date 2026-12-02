@@ -1,0 +1,57 @@
+<section class="products">
+  <div class="products__toolbar">
+    <input type="search" class="search-input" placeholder="Search..."
+           aria-label="Buscar productos" (input)="onSearch($event)" />
+  </div>
+
+  <div class="card">
+    @if (errorMessage(); as message) {
+      <div class="alert" role="alert">
+        <span>{{ message }}</span>
+        <button type="button" class="alert__retry" (click)="loadProducts()">Reintentar</button>
+      </div>
+    }
+
+    <div class="table-wrapper">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Logo</th>
+            <th>Nombre del producto</th>
+            <th>Descripción <span class="info-icon" title="Descripción del producto">i</span></th>
+            <th>Fecha de liberación <span class="info-icon" title="Fecha de liberación al público">i</span></th>
+            <th>Fecha de reestructuración <span class="info-icon" title="Fecha de revisión de términos">i</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr><td colspan="5" class="table__message">Cargando productos...</td></tr>
+          } @else {
+            @for (product of visibleProducts(); track product.id) {
+              <tr>
+                <td><app-product-logo [name]="product.name" [src]="product.logo" /></td>
+                <td>{{ product.name }}</td>
+                <td>{{ product.description }}</td>
+                <td>{{ product.date_release | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+                <td>{{ product.date_revision | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+              </tr>
+            } @empty {
+              @if (!errorMessage()) {
+                <tr><td colspan="5" class="table__message">No se encontraron productos</td></tr>
+              }
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card__footer">
+      <span data-testid="results-count">{{ visibleProducts().length }} Resultados</span>
+      <select class="page-size" aria-label="Cantidad de registros" (change)="onPageSizeChange($event)">
+        @for (size of pageSizeOptions; track size) {
+          <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+        }
+      </select>
+    </div>
+  </div>
+</section>
