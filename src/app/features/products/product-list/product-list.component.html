@@ -2,6 +2,7 @@
   <div class="products__toolbar">
     <input type="search" class="search-input" placeholder="Search..."
            aria-label="Buscar productos" (input)="onSearch($event)" />
+    <a class="btn btn--primary" routerLink="/products/new">Agregar</a>
   </div>
 
   <div class="card">
@@ -21,11 +22,12 @@
             <th>Descripción <span class="info-icon" title="Descripción del producto">i</span></th>
             <th>Fecha de liberación <span class="info-icon" title="Fecha de liberación al público">i</span></th>
             <th>Fecha de reestructuración <span class="info-icon" title="Fecha de revisión de términos">i</span></th>
+            <th><span class="visually-hidden">Acciones</span></th>
           </tr>
         </thead>
         <tbody>
           @if (isLoading()) {
-            <tr><td colspan="5" class="table__message">Cargando productos...</td></tr>
+            <tr><td colspan="6" class="table__message">Cargando productos...</td></tr>
           } @else {
             @for (product of visibleProducts(); track product.id) {
               <tr>
@@ -34,10 +36,20 @@
                 <td>{{ product.description }}</td>
                 <td>{{ product.date_release | date: 'dd/MM/yyyy' : 'UTC' }}</td>
                 <td>{{ product.date_revision | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+                <td class="actions">
+                  <button type="button" class="menu-trigger" aria-label="Opciones del producto"
+                          (click)="toggleMenu(product.id, $event)">⋮</button>
+                  @if (openMenuId() === product.id) {
+                    <ul class="menu" role="menu">
+                      <li><a class="menu__item" [routerLink]="['/products/edit', product.id]">Editar</a></li>
+                      <li><button type="button" class="menu__item" (click)="openDeleteModal(product)">Eliminar</button></li>
+                    </ul>
+                  }
+                </td>
               </tr>
             } @empty {
               @if (!errorMessage()) {
-                <tr><td colspan="5" class="table__message">No se encontraron productos</td></tr>
+                <tr><td colspan="6" class="table__message">No se encontraron productos</td></tr>
               }
             }
           }
@@ -54,4 +66,16 @@
       </select>
     </div>
   </div>
+
+  @if (productToDelete(); as product) {
+    <div class="modal-backdrop" (click)="cancelDelete()">
+      <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <p class="modal__text">¿Estás seguro de eliminar el producto {{ product.name }}?</p>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--secondary" (click)="cancelDelete()">Cancelar</button>
+          <button type="button" class="btn btn--primary" (click)="confirmDelete()">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  }
 </section>
