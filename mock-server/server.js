@@ -1,9 +1,11 @@
+// Mock de la API de productos financieros (la URL del documento ya no está disponible).
+// Replica el contrato del PDF. Los datos viven en memoria.
 const http = require('http');
 
 const PORT = 3002;
 
-const products = [
-  { id: 'trj-crd', name: 'Tarjetas de Crédito', description: 'Tarjeta de consumo bajo la modalidad de crédito', logo: 'https://www.visa.com.ec/dam/VCOM/regional/lac/SPA/Default/Pay%20With%20Visa/Tarjetas/visa-signature-400x225.jpg', date_release: '2025-02-01', date_revision: '2026-02-01' },
+let products = [
+  { id: 'trj-crd', name: 'Tarjetas de Crédito', description: 'Tarjeta de consumo bajo la modalidad de crédito', logo: '', date_release: '2025-02-01', date_revision: '2026-02-01' },
   { id: 'cta-aho', name: 'Cuenta de Ahorros', description: 'Cuenta para ahorrar con rendimiento mensual', logo: '', date_release: '2025-03-15', date_revision: '2026-03-15' },
   { id: 'cta-cte', name: 'Cuenta Corriente', description: 'Cuenta para manejo de cheques y pagos', logo: '', date_release: '2025-04-01', date_revision: '2026-04-01' },
   { id: 'inv-plz', name: 'Inversión a Plazo', description: 'Depósito a plazo fijo con tasa preferencial', logo: '', date_release: '2025-05-10', date_revision: '2026-05-10' },
@@ -22,17 +24,60 @@ const sendJson = (res, status, body) => {
   res.end(JSON.stringify(body));
 };
 
-const server = http.createServer((req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host}`);
+const readBody = (req) =>
+  new Promise((resolve) => {
+    let data = '';
+    req.on('data', (chunk) => (data += chunk));
+    req.on('end', () => {
+      try { resolve(JSON.parse(data || '{}')); } catch { resolve({}); }
+    });
+  });
 
-  if (req.method === 'GET' && url.pathname === '/bp/products') {
-    if (!req.headers['authorid']) {
-      return sendJson(res, 400, { message: "Header 'authorId' is missing" });
-    }
-    return sendJson(res, 200, products);
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://${req.headers.host}`);
+  const id = url.searchParams.get('id');
+
+  // Verificación de ID (según el PDF no requiere authorId)
+  if (req.method === 'GET' && url.pathname === '/bp/products/verification') {
+    return sendJson(res, 200, products.some((p) => p.id === id));
   }
 
-  sendJson(res, 404, { message: 'Not found' });
+  if (url.pathname !== '/bp/products') {
+    return sendJson(res, 404, { message: 'Not found' });
+  }
+
+  if (!req.headers['authorid']) {
+    return sendJson(res, 400, { message: "Header 'authorId' is missing" });
+  }
+
+  switch (req.method) {
+    case 'GET':
+      return sendJson(res, 200, products);
+
+    case 'POST': {
+      const product = await readBody(req);
+      products.push(product);
+      return sendJson(res, 200, product);
+    }
+
+    case 'PUT': {
+      const product = await readBody(req);
+      const index = products.findIndex((p) => p.id === product.id);
+      if (index === -1) return sendJson(res, 404, { message: 'Not product found with that id' });
+      products[index] = product;
+      return sendJson(res, 200, product);
+    }
+
+    case 'DELETE': {
+      const exists = products.some((p) => p.id === id);
+      if (!exists) return sendJson(res, 404, { message: 'Not product found with that id' });
+      products = products.filter((p) => p.id !== id);
+      return sendJson(res, 200, { message: 'Product successfully removed' });
+    }
+
+    default:
+      return sendJson(res, 405, { message: 'Method not allowed' });
+  }
 });
 
 server.listen(PORT, () => console.log(`Mock API corriendo en http://localhost:${PORT}`));
