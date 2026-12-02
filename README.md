@@ -1,27 +1,87 @@
-# BancoProductos
+# Reto Técnico Angular - Productos Financieros
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.17.
+Aplicación para listar, buscar, crear, editar y eliminar productos financieros del Banco Pichincha.
 
-## Development server
+Desarrollada con Angular 17 (componentes standalone y signals) y pruebas unitarias con Jest. La maquetación es CSS propio, sin librerías de estilos ni componentes externos.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+## Funcionalidades
 
-## Code scaffolding
+- **F1** Listado de productos obtenidos desde la API
+- **F2** Búsqueda por nombre, descripción o ID
+- **F3** Cantidad de resultados y selector de 5, 10 o 20 registros
+- **F4** Formulario para agregar productos con validaciones
+- **F5** Edición de productos desde el menú de cada fila (ID deshabilitado)
+- **F6** Eliminación con modal de confirmación
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Requisitos
 
-## Build
+- Node.js 18 o superior
+- npm
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+## Cómo correr el proyecto
 
-## Running unit tests
+```bash
+npm install
+```
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+La URL de la API que viene en el documento del reto ya no responde, así que armé un mock en `mock-server/server.js` que sigue el mismo contrato (mismas rutas, header `authorId`, códigos de respuesta). No necesita instalar nada extra.
 
-## Running end-to-end tests
+Se necesitan dos terminales:
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+```bash
+# Terminal 1 - API mock en http://localhost:3002
+node mock-server/server.js
 
-## Further help
+# Terminal 2 - App en http://localhost:4200
+npm start
+```
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+Angular usa un proxy (`proxy.conf.json`) para redirigir las peticiones `/bp/*` al mock. Si se quiere apuntar a otra API, basta con cambiar el `target` de ese archivo.
+
+Los datos del mock viven en memoria: al reiniciarlo vuelven los productos iniciales.
+
+## Pruebas
+
+```bash
+npm test                # ejecutar pruebas
+npm run test:coverage   # pruebas + reporte de cobertura
+```
+
+El umbral mínimo de cobertura está configurado en 70% en `jest.config.js`.
+
+![Cobertura](docs/coverage.png)
+
+## Estructura
+
+```
+src/app/
+├── core/             modelo, servicio, interceptor, configuración y manejo de errores
+├── shared/           header, componente de logo y utilidades
+└── features/products/
+    ├── product-list/ listado, búsqueda, menú y modal
+    ├── product-form/ formulario de creación y edición
+    ├── validators/   validaciones de fechas e ID
+    └── utils/        filtro de productos
+```
+
+## Algunas decisiones
+
+- **Interceptor para `authorId`**: la API lo pide en todas las peticiones, así que se agrega en un solo lugar en vez de repetirlo en cada llamada.
+- **Mapper de errores**: los códigos HTTP se traducen a mensajes para el usuario. Agregar un código nuevo es sumar una línea al mapa, sin tocar la lógica.
+- **Un solo formulario para crear y editar**: comparten diseño y validaciones; el modo se detecta según la ruta.
+- **Fecha de revisión calculada**: se llena sola con un año después de la fecha de liberación, así siempre cumple la regla.
+- **Logo con respaldo**: si un producto no tiene logo o la imagen no carga, se muestran sus iniciales.
+
+## Capturas
+
+**Listado**
+
+![Listado](docs/Listado.png)
+
+**Formulario con validaciones**
+
+![Formulario](docs/Formulario.png)
+
+**Confirmación de eliminación**
+
+![Modal](docs/ModalEliminar.png)
